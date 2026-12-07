@@ -15,6 +15,25 @@ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",
 $("authButton").onclick=()=>{if(isAdmin){showAdminQueue()}else if(currentUser){signOut()}else{modal("authModal")}};
 $("uploadHero").onclick=$("uploadTop").onclick=()=>{if(isAdmin){showAdminQueue();return}if(!currentUser){toast("Please sign in with your student account to upload.");modal("authModal");return}modal("uploadModal")};
 $("switchAuth").onclick=()=>{signUpMode=!signUpMode;$("authTitle").textContent=signUpMode?"Create your account":"Sign in";$("authSubtitle").textContent=signUpMode?"Register with your student email address.":"Access your student contributor account.";$("authSubmit").textContent=signUpMode?"Create account":"Sign in";$("switchText").textContent=signUpMode?"Already registered?":"New here?";$("switchAuth").textContent=signUpMode?"Sign in":"Create an account"};
+$("googleAuthButton").onclick = async () => {
+  if (!db) {
+    toast("Supabase is not connected.");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin
+      }
+    });
+
+    if (error) throw error;
+  } catch (err) {
+    toast(err.message);
+  }
+};
 async function signOut(){await db.auth.signOut();toast("You have signed out.");}
 $("authForm").onsubmit=async e=>{e.preventDefault();if(!db){toast("Setup required: connect your Supabase project first. See README.");return}const email=$("authEmail").value,password=$("authPassword").value;$("authSubmit").disabled=true;try{let result=signUpMode?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(signUpMode)toast("Account created. Check your email if confirmation is enabled.");else{modal("authModal",false);toast("Welcome back!");}await refreshSession()}catch(err){toast(err.message)}finally{$("authSubmit").disabled=false}};
 async function refreshSession(){if(!db){$("authButton").textContent="Sign in";return}const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;isAdmin=currentUser?.app_metadata?.role==="admin";$("authButton").textContent=currentUser?(isAdmin?"Admin · Sign out":"Sign out"):"Sign in";if(currentUser&&isAdmin){$("uploadTop").textContent="Admin review";$("uploadHero").textContent="Open admin review"}else{$("uploadTop").textContent="＋ Upload task";$("uploadHero").textContent="＋ Share an assignment"}}
