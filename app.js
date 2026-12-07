@@ -1,5 +1,5 @@
 // Add your Supabase project URL and anon key in the two values below.
-const SUPABASE_URL = "https://ryeinmmhijrlmajodatm.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://ryeinmmhijrlmajodatm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_sTPA44pbsDTEjoKxG14mxw_fqMXIqkY";
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const allowedExt = ["pdf","doc","docx","ppt","pptx"];
